@@ -1,27 +1,33 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Instagram, Flame, PlayCircle } from "lucide-react";
+import { getFeaturedRecipes, getRecipesByCategory } from "@/lib/data";
 import {
-  categories,
-  getFeaturedRecipes,
-  getRecipesByCategory,
-  site,
-  videos,
-} from "@/lib/data";
+  getLiveCategories,
+  getLiveRecipes,
+  getLiveSite,
+  getLiveVideos,
+} from "@/lib/store";
 import { SearchHeroForm } from "@/components/SearchHeroForm";
 import { RecipeCard } from "@/components/RecipeCard";
 import { VideosGallery } from "@/components/VideosGallery";
 
-export default function HomePage() {
-  const featuredRecipes = getFeaturedRecipes();
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [site, categories, recipes, videos] = await Promise.all([
+    getLiveSite(),
+    getLiveCategories(),
+    getLiveRecipes(),
+    getLiveVideos(),
+  ]);
+  const featuredRecipes = getFeaturedRecipes(recipes);
 
   return (
     <div>
-      {/* Hero Section */}
       <section className="relative border-b border-beige bg-cream">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Right column (RTL): Headline + Search */}
             <div className="lg:col-span-6 space-y-5 sm:space-y-6 order-2 lg:order-1">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-saffron-soft border border-saffron/45 text-espresso font-display font-bold text-xs sm:text-sm">
                 <Flame className="w-4 h-4 text-clay shrink-0" aria-hidden="true" />
@@ -36,10 +42,9 @@ export default function HomePage() {
                 {site.hero.subtitle}
               </p>
 
-              <SearchHeroForm />
+              <SearchHeroForm recipes={recipes} categories={categories} site={site} />
             </div>
 
-            {/* Left column (RTL): Large appetizing Egyptian dish photograph — zero text on photo */}
             <div className="lg:col-span-6 order-1 lg:order-2">
               <div className="relative rounded-3xl overflow-hidden border-2 border-beige bg-cream-soft shadow-[0_20px_48px_-20px_rgba(59,36,22,0.28)] aspect-[4/3] sm:aspect-[16/11]">
                 <Image
@@ -56,7 +61,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Categories Section */}
       <section
         aria-labelledby="categories-heading"
         className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16"
@@ -84,7 +88,7 @@ export default function HomePage() {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-5">
           {categories.map((cat) => {
-            const count = getRecipesByCategory(cat.slug).length;
+            const count = getRecipesByCategory(cat.slug, recipes).length;
             return (
               <Link
                 key={cat.slug}
@@ -115,7 +119,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured Recipes Section */}
       <section
         aria-labelledby="featured-heading"
         className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20"
@@ -136,12 +139,11 @@ export default function HomePage() {
             href="/recipes"
             className="inline-flex items-center gap-1.5 font-display font-bold text-sm sm:text-base text-clay hover:text-clay-dark transition-colors min-h-[40px]"
           >
-            <span>شوفي كل الوصفات</span>
+            <span>شوفي كل الوصفات ({recipes.length})</span>
             <ArrowLeft className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* Mobile: 2 columns, Desktop: 3 columns */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
           {featuredRecipes.map((recipe) => (
             <RecipeCard key={recipe.slug} recipe={recipe} />
@@ -149,7 +151,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Kitchen Videos Section */}
       <section
         aria-labelledby="videos-heading"
         className="warm-paper-band border-y border-beige py-12 sm:py-16"
@@ -172,16 +173,15 @@ export default function HomePage() {
               href="/videos"
               className="inline-flex items-center gap-1.5 font-display font-bold text-sm sm:text-base text-clay hover:text-clay-dark transition-colors min-h-[40px]"
             >
-              <span>كل الفيديوهات</span>
+              <span>كل الفيديوهات ({videos.length})</span>
               <ArrowLeft className="w-4 h-4" />
             </Link>
           </div>
 
-          <VideosGallery items={videos.slice(0, 6)} />
+          <VideosGallery items={videos.slice(0, 6)} recipes={recipes} categories={categories} />
         </div>
       </section>
 
-      {/* Warm Instagram Home Kitchen Banner */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
         <div className="bg-cream-card border-2 border-beige rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-right">
           <div className="space-y-2 max-w-xl">

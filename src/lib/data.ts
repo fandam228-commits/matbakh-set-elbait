@@ -63,48 +63,77 @@ export interface KitchenVideo {
   summary: string;
 }
 
-export const site = siteData;
+export interface SiteConfig {
+  name: string;
+  tagline: string;
+  siteUrl: string;
+  instagramHandle: string;
+  instagramUrl: string;
+  hero: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    image: string;
+    imageAlt: string;
+    quickSearches: string[];
+  };
+  about: {
+    title: string;
+    lead: string;
+    paragraphs: string[];
+    values: Array<{ title: string; description: string }>;
+  };
+  footerNote: string;
+}
+
+export const site = siteData as SiteConfig;
 export const categories = categoriesData as Category[];
 export const recipes = recipesData as Recipe[];
 export const videos = videosData as KitchenVideo[];
 
-const categoryMap = new Map<string, Category>(
-  categories.map((cat) => [cat.slug, cat])
-);
-
-const recipeMap = new Map<string, Recipe>(
-  recipes.map((recipe) => [recipe.slug, recipe])
-);
-
-export function getCategoryBySlug(slug: string): Category | undefined {
-  return categoryMap.get(slug);
+export function getCategoryBySlug(
+  slug: string,
+  list: Category[] = categories
+): Category | undefined {
+  return list.find((c) => c.slug === slug);
 }
 
-export function getRecipeBySlug(slug: string): Recipe | undefined {
-  return recipeMap.get(slug);
+export function getRecipeBySlug(
+  slug: string,
+  list: Recipe[] = recipes
+): Recipe | undefined {
+  return list.find((r) => r.slug === slug);
 }
 
-export function getRecipesByCategory(categorySlug: string): Recipe[] {
-  return recipes.filter(
+export function getRecipesByCategory(
+  categorySlug: string,
+  list: Recipe[] = recipes
+): Recipe[] {
+  return list.filter(
     (r) =>
       r.category === categorySlug ||
       (r.additionalCategories?.includes(categorySlug) ?? false)
   );
 }
 
-export function getFeaturedRecipes(): Recipe[] {
-  const featured = recipes.filter((r) => r.featured);
-  return featured.length > 0 ? featured : recipes.slice(0, 6);
+export function getFeaturedRecipes(list: Recipe[] = recipes): Recipe[] {
+  const featured = list.filter((r) => r.featured);
+  return featured.length > 0 ? featured : list.slice(0, 6);
 }
 
-export function getSimilarRecipes(recipe: Recipe, count = 3): Recipe[] {
-  const sameCategory = recipes.filter(
+export function getSimilarRecipes(
+  recipe: Recipe,
+  count = 3,
+  list: Recipe[] = recipes
+): Recipe[] {
+  const sameCategory = list.filter(
     (r) =>
       r.slug !== recipe.slug &&
       (r.category === recipe.category ||
         r.additionalCategories?.includes(recipe.category))
   );
-  const others = recipes.filter(
+  const others = list.filter(
     (r) =>
       r.slug !== recipe.slug &&
       !sameCategory.some((sc) => sc.slug === r.slug)
@@ -135,7 +164,8 @@ export interface SearchMatch {
 
 export function searchRecipes(
   query: string,
-  sourceRecipes: Recipe[] = recipes
+  sourceRecipes: Recipe[] = recipes,
+  sourceCategories: Category[] = categories
 ): SearchMatch[] {
   const normalized = normalizeArabic(query);
   if (!normalized) {
@@ -146,7 +176,8 @@ export function searchRecipes(
   const scored: Array<SearchMatch & { score: number }> = [];
 
   for (const recipe of sourceRecipes) {
-    const categoryName = getCategoryBySlug(recipe.category)?.name ?? "";
+    const categoryName =
+      getCategoryBySlug(recipe.category, sourceCategories)?.name ?? "";
     const titleNorm = normalizeArabic(recipe.title);
     const metaNorm = normalizeArabic(
       `${categoryName} ${recipe.subcategories.join(" ")}`
@@ -189,7 +220,10 @@ export type ParsedVideoEmbed =
   | { kind: "mp4"; src: string; externalUrl: string }
   | { kind: "preview"; externalUrl: string };
 
-export function parseVideoEmbed(url: string, fallbackUrl?: string): ParsedVideoEmbed {
+export function parseVideoEmbed(
+  url: string,
+  fallbackUrl?: string
+): ParsedVideoEmbed {
   const clean = (url || "").trim();
   const ext = fallbackUrl || clean || site.instagramUrl;
 
@@ -231,4 +265,31 @@ export function toIsoDuration(minutes: number): string {
   if (hrs > 0 && mins > 0) return `PT${hrs}H${mins}M`;
   if (hrs > 0) return `PT${hrs}H`;
   return `PT${mins}M`;
+}
+
+export function formatMinutesArabic(minutes: number): string {
+  if (!minutes || minutes <= 0) return "بدون نار";
+  const hrs = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hrs === 0) return `${mins} دقيقة`;
+  if (mins === 0) return hrs === 1 ? "ساعة واحدة" : hrs === 2 ? "ساعتان" : `${hrs} ساعات`;
+  const hrLabel = hrs === 1 ? "ساعة" : hrs === 2 ? "ساعتين" : `${hrs} ساعات`;
+  return `${hrLabel} و${mins} دقيقة`;
+}
+
+export function slugifyRecipeTitle(title: string): string {
+  const map: Record<string, string> = {
+    ا: "a", أ: "a", إ: "e", آ: "a", ب: "b", ت: "t", ث: "th", ج: "g", ح: "h", خ: "kh",
+    د: "d", ذ: "z", ر: "r", ز: "z", س: "s", ش: "sh", ص: "s", ض: "d", ط: "t", ظ: "z",
+    ع: "a", غ: "gh", ف: "f", ق: "q", ك: "k", ل: "l", م: "m", ن: "n", ه: "h", و: "w",
+    ي: "y", ى: "a", ة: "a", ئ: "y", ؤ: "w", ء: "",
+  };
+  const translit = Array.from(title.trim())
+    .map((ch) => map[ch] ?? ch)
+    .join("")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  return translit || `recipe-${Date.now()}`;
 }

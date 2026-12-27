@@ -2,17 +2,23 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Instagram, Heart, Utensils, PlayCircle } from "lucide-react";
-import { site } from "@/lib/data";
+import { getLiveSite } from "@/lib/store";
 
-export const metadata: Metadata = {
-  title: "عن المطبخ",
-  description: `تعرّفي على حكاية ${site.name} — وصفات أكل بيتي مصري على أصوله بمقادير مجربة.`,
-};
+export const dynamic = "force-dynamic";
 
-export default function AboutPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSite();
+  return {
+    title: "عن المطبخ",
+    description: `تعرّفي على حكاية ${site.name} — وصفات أكل بيتي مصري على أصوله بمقادير مجربة.`,
+  };
+}
+
+export default async function AboutPage() {
+  const site = await getLiveSite();
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
-      {/* Intro Split */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-6 space-y-4">
           <p className="text-xs sm:text-sm font-display font-bold text-clay">
@@ -45,7 +51,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Kitchen Values */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {site.about.values.map((val, idx) => {
           const Icon = idx === 0 ? Heart : idx === 1 ? Utensils : PlayCircle;
@@ -68,7 +73,6 @@ export default function AboutPage() {
         })}
       </section>
 
-      {/* CTA */}
       <section className="bg-cream-soft border border-beige rounded-3xl p-7 sm:p-10 text-center space-y-4">
         <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-espresso">
           خلّيكي قريبة من مطبخ ست البيت

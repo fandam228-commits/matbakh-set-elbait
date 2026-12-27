@@ -3,7 +3,7 @@ import { Cairo, Tajawal } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { site } from "@/lib/data";
+import { getLiveCategories, getLiveSite } from "@/lib/store";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -25,29 +25,37 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.siteUrl),
-  title: {
-    default: `${site.name} | ${site.tagline}`,
-    template: `%s | ${site.name}`,
-  },
-  description:
-    "مطبخ ست البيت — وصفات أكل بيتي مصري على أصوله بمقادير مظبوطة وخطوات سهلة وفيديوهات قصيرة. محشي، ملوخية، كشري، حواوشي، بسبوسة وكنافة.",
-  openGraph: {
-    type: "website",
-    locale: "ar_EG",
-    siteName: site.name,
-    title: `${site.name} | ${site.tagline}`,
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSite();
+  return {
+    metadataBase: new URL(site.siteUrl || "https://matbakh-set-elbait.vercel.app"),
+    title: {
+      default: `${site.name} | ${site.tagline}`,
+      template: `%s | ${site.name}`,
+    },
     description:
-      "وصفات أكل بيتي مصري يفتح النفس بمقادير مجربة وخطوات سهلة وواضحة.",
-  },
-};
+      "مطبخ ست البيت — وصفات أكل بيتي مصري على أصوله بمقادير مظبوطة وخطوات سهلة وفيديوهات قصيرة. محشي، ملوخية، كشري، حواوشي، بسبوسة وكنافة.",
+    openGraph: {
+      type: "website",
+      locale: "ar_EG",
+      siteName: site.name,
+      title: `${site.name} | ${site.tagline}`,
+      description:
+        "وصفات أكل بيتي مصري يفتح النفس بمقادير مجربة وخطوات سهلة وواضحة.",
+    },
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [site, categories] = await Promise.all([
+    getLiveSite(),
+    getLiveCategories(),
+  ]);
+
   return (
     <html lang="ar" dir="rtl" className={`${cairo.variable} ${tajawal.variable}`}>
       <body className="min-h-screen flex flex-col bg-cream text-espresso selection:bg-saffron/35 selection:text-espresso">
@@ -57,11 +65,11 @@ export default function RootLayout({
         >
           انتقلي للمحتوى الرئيسي
         </a>
-        <Header />
+        <Header siteName={site.name} siteTagline={site.tagline} />
         <main id="main-content" className="flex-1">
           {children}
         </main>
-        <Footer />
+        <Footer site={site} categories={categories} />
       </body>
     </html>
   );

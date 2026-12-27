@@ -4,18 +4,22 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Play, X, Clock, BookOpen } from "lucide-react";
-import type { KitchenVideo } from "@/lib/data";
-import { categories, getRecipeBySlug } from "@/lib/data";
+import type { Category, KitchenVideo, Recipe } from "@/lib/data";
+import { categories as defaultCategories, getRecipeBySlug, recipes as defaultRecipes } from "@/lib/data";
 import { VideoEmbedPlayer } from "./VideoEmbedPlayer";
 
 interface VideosGalleryProps {
   items: KitchenVideo[];
   showFilters?: boolean;
+  recipes?: Recipe[];
+  categories?: Category[];
 }
 
 export function VideosGallery({
   items,
   showFilters = false,
+  recipes = defaultRecipes,
+  categories = defaultCategories,
 }: VideosGalleryProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [activeVideo, setActiveVideo] = useState<KitchenVideo | null>(null);
@@ -40,7 +44,7 @@ export function VideosGallery({
   );
 
   const activeRecipe = activeVideo
-    ? getRecipeBySlug(activeVideo.recipeSlug)
+    ? getRecipeBySlug(activeVideo.recipeSlug, recipes)
     : undefined;
 
   return (

@@ -2,14 +2,25 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { categories, getRecipesByCategory, site } from "@/lib/data";
+import { getRecipesByCategory } from "@/lib/data";
+import { getLiveCategories, getLiveRecipes, getLiveSite } from "@/lib/store";
 
-export const metadata: Metadata = {
-  title: "التصنيفات",
-  description: `تصفحي كل تصنيفات ${site.name}: أكلات مصرية، أكلات شرقية، حلويات، مشروبات، فطار، عشاء، معجنات، وشوربات.`,
-};
+export const dynamic = "force-dynamic";
 
-export default function CategoriesPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSite();
+  return {
+    title: "التصنيفات",
+    description: `تصفحي كل تصنيفات ${site.name}: أكلات مصرية، أكلات شرقية، حلويات، مشروبات، فطار، عشاء، معجنات، وشوربات.`,
+  };
+}
+
+export default async function CategoriesPage() {
+  const [categories, recipes] = await Promise.all([
+    getLiveCategories(),
+    getLiveRecipes(),
+  ]);
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
       <div className="space-y-2 max-w-2xl">
@@ -26,7 +37,7 @@ export default function CategoriesPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {categories.map((cat) => {
-          const count = getRecipesByCategory(cat.slug).length;
+          const count = getRecipesByCategory(cat.slug, recipes).length;
           return (
             <Link
               key={cat.slug}

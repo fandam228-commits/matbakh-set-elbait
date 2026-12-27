@@ -5,17 +5,35 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, ArrowLeft } from "lucide-react";
-import { recipes, searchRecipes, site } from "@/lib/data";
+import {
+  categories as defaultCategories,
+  recipes as defaultRecipes,
+  searchRecipes,
+  site as defaultSite,
+  type Category,
+  type Recipe,
+  type SiteConfig,
+} from "@/lib/data";
 
-export function SearchHeroForm() {
+interface SearchHeroFormProps {
+  recipes?: Recipe[];
+  categories?: Category[];
+  site?: SiteConfig;
+}
+
+export function SearchHeroForm({
+  recipes = defaultRecipes,
+  categories = defaultCategories,
+  site = defaultSite,
+}: SearchHeroFormProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
 
   const liveMatches = useMemo(() => {
     if (!query.trim()) return [];
-    return searchRecipes(query, recipes).slice(0, 4);
-  }, [query]);
+    return searchRecipes(query, recipes, categories).slice(0, 4);
+  }, [query, recipes, categories]);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -56,7 +74,6 @@ export function SearchHeroForm() {
           </button>
         </form>
 
-        {/* Instant Live Dropdown */}
         {focused && query.trim().length > 0 ? (
           <div className="absolute left-0 right-0 top-full mt-2 z-30 bg-cream-card border border-beige rounded-2xl shadow-[0_18px_40px_-14px_rgba(59,36,22,0.22)] overflow-hidden">
             {liveMatches.length > 0 ? (
@@ -108,7 +125,6 @@ export function SearchHeroForm() {
         ) : null}
       </div>
 
-      {/* Quick Search Pills */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold text-cocoa">جرّبي تدوري على:</span>
         {site.hero.quickSearches.map((term) => (

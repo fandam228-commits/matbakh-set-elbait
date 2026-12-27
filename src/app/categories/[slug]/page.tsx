@@ -2,17 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import {
-  categories,
-  getCategoryBySlug,
-  getRecipesByCategory,
-  site,
-} from "@/lib/data";
+import { getCategoryBySlug, getRecipesByCategory } from "@/lib/data";
+import { getLiveCategories, getLiveRecipes, getLiveSite } from "@/lib/store";
 import { CategoryBrowser } from "@/components/CategoryBrowser";
 
-export function generateStaticParams() {
-  return categories.map((cat) => ({ slug: cat.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -20,7 +14,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const category = getCategoryBySlug(slug);
+  const [categories, site] = await Promise.all([
+    getLiveCategories(),
+    getLiveSite(),
+  ]);
+  const category = getCategoryBySlug(slug, categories);
   if (!category) return { title: "التصنيف غير موجود" };
 
   return {
@@ -35,14 +33,17 @@ export default async function CategoryDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const category = getCategoryBySlug(slug);
+  const [categories, recipes] = await Promise.all([
+    getLiveCategories(),
+    getLiveRecipes(),
+  ]);
+  const category = getCategoryBySlug(slug, categories);
   if (!category) notFound();
 
-  const categoryRecipes = getRecipesByCategory(category.slug);
+  const categoryRecipes = getRecipesByCategory(category.slug, recipes);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
-      {/* Breadcrumb */}
       <nav
         aria-label="مسار الصفحة"
         className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-cocoa"
@@ -58,7 +59,6 @@ export default async function CategoryDetailPage({
         <span className="text-espresso font-bold">{category.name}</span>
       </nav>
 
-      {/* Category Header */}
       <div className="bg-cream-soft/85 border border-beige rounded-3xl p-6 sm:p-8 space-y-3">
         <div className="inline-flex items-center px-3 py-1 rounded-full bg-saffron text-espresso text-xs font-display font-bold">
           {categoryRecipes.length}{" "}
@@ -72,10 +72,8 @@ export default async function CategoryDetailPage({
         </p>
       </div>
 
-      {/* Interactive Search + Sub-filters + Recipe Grid */}
       <CategoryBrowser category={category} categoryRecipes={categoryRecipes} />
 
-      {/* Other Categories Quick Nav */}
       <section className="pt-6 border-t border-beige space-y-4">
         <h2 className="font-display font-extrabold text-lg sm:text-xl text-espresso">
           تصفحي تصنيفات تانية

@@ -1,14 +1,25 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { site } from "@/lib/data";
+import { getLiveCategories, getLiveRecipes, getLiveSite } from "@/lib/store";
 import { SearchExplorer } from "@/components/SearchExplorer";
 
-export const metadata: Metadata = {
-  title: "دوري على وصفة",
-  description: `ابحثي في وصفات ${site.name} بالاسم أو بالمكوّن اللي موجود في مطبخك دلوقتي.`,
-};
+export const dynamic = "force-dynamic";
 
-export default function SearchPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSite();
+  return {
+    title: "دوري على وصفة",
+    description: `ابحثي في وصفات ${site.name} بالاسم أو بالمكوّن اللي موجود في مطبخك دلوقتي.`,
+  };
+}
+
+export default async function SearchPage() {
+  const [recipes, categories, site] = await Promise.all([
+    getLiveRecipes(),
+    getLiveCategories(),
+    getLiveSite(),
+  ]);
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
       <div className="space-y-2 max-w-2xl">
@@ -31,7 +42,12 @@ export default function SearchPage() {
           </div>
         }
       >
-        <SearchExplorer mode="search" />
+        <SearchExplorer
+          mode="search"
+          recipes={recipes}
+          categories={categories}
+          site={site}
+        />
       </Suspense>
     </div>
   );

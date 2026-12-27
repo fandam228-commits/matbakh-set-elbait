@@ -1,14 +1,26 @@
 import Link from "next/link";
-import { Instagram } from "lucide-react";
+import { Instagram, Lock } from "lucide-react";
 import { BrandMark } from "./BrandMark";
-import { categories, site } from "@/lib/data";
+import {
+  categories as defaultCategories,
+  site as defaultSite,
+  type Category,
+  type SiteConfig,
+} from "@/lib/data";
 
-export function Footer() {
+interface FooterProps {
+  site?: SiteConfig;
+  categories?: Category[];
+}
+
+export function Footer({
+  site = defaultSite,
+  categories = defaultCategories,
+}: FooterProps) {
   return (
     <footer className="mt-16 bg-cream-soft border-t border-beige text-espresso">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-beige">
-          {/* Brand Column */}
           <div className="md:col-span-5 space-y-4">
             <Link href="/" className="inline-flex items-center gap-3">
               <BrandMark className="w-11 h-11 shrink-0" />
@@ -37,7 +49,6 @@ export function Footer() {
             </a>
           </div>
 
-          {/* Quick Links */}
           <div className="md:col-span-3 space-y-3">
             <h2 className="font-display font-bold text-base text-espresso">
               تصفحي المطبخ
@@ -76,7 +87,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Categories Links */}
           <div className="md:col-span-4 space-y-3">
             <h2 className="font-display font-bold text-base text-espresso">
               التصنيفات
@@ -98,18 +108,27 @@ export function Footer() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-cocoa">
           <p>{site.footerNote}</p>
-          <p className="font-medium">
-            © {new Date().getFullYear()} {site.name} —{" "}
-            <a
-              href={site.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              dir="ltr"
-              className="text-clay font-bold hover:underline"
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="font-medium">
+              © {new Date().getFullYear()} {site.name} —{" "}
+              <a
+                href={site.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                className="text-clay font-bold hover:underline"
+              >
+                {site.instagramHandle}
+              </a>
+            </p>
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1 text-xs font-medium text-cocoa/80 hover:text-clay transition-colors"
             >
-              {site.instagramHandle}
-            </a>
-          </p>
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>إدارة المطبخ</span>
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { href: "/about", label: "عن المطبخ" },
 ];
 
-export function Header() {
+export function Header({ siteName = site.name, siteTagline = site.tagline }: { siteName?: string; siteTagline?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,10 +48,10 @@ export function Header() {
             <BrandMark className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 transition-transform duration-200 group-hover:scale-105" />
             <div className="min-w-0">
               <span className="block font-display font-extrabold text-lg sm:text-xl leading-tight text-espresso truncate">
-                {site.name}
+                {siteName}
               </span>
               <span className="block text-[11px] sm:text-xs font-medium text-cocoa truncate">
-                {site.tagline}
+                {siteTagline}
               </span>
             </div>
           </Link>

@@ -16,17 +16,14 @@ import {
   getCategoryBySlug,
   getRecipeBySlug,
   getSimilarRecipes,
-  recipes,
-  site,
   toIsoDuration,
 } from "@/lib/data";
+import { getLiveCategories, getLiveRecipes, getLiveSite } from "@/lib/store";
 import { IngredientsChecklist } from "@/components/IngredientsChecklist";
 import { VideoEmbedPlayer } from "@/components/VideoEmbedPlayer";
 import { RecipeCard } from "@/components/RecipeCard";
 
-export function generateStaticParams() {
-  return recipes.map((r) => ({ slug: r.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -34,7 +31,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const recipe = getRecipeBySlug(slug);
+  const [recipes, site] = await Promise.all([getLiveRecipes(), getLiveSite()]);
+  const recipe = getRecipeBySlug(slug, recipes);
   if (!recipe) return { title: "الوصفة غير موجودة" };
 
   return {
@@ -56,19 +54,27 @@ export default async function RecipeDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const recipe = getRecipeBySlug(slug);
+  const [recipes, categories, site] = await Promise.all([
+    getLiveRecipes(),
+    getLiveCategories(),
+    getLiveSite(),
+  ]);
+  const recipe = getRecipeBySlug(slug, recipes);
   if (!recipe) notFound();
 
-  const category = getCategoryBySlug(recipe.category);
-  const similarRecipes = getSimilarRecipes(recipe, 3);
+  const category = getCategoryBySlug(recipe.category, categories);
+  const similarRecipes = getSimilarRecipes(recipe, 3, recipes);
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
+  const imageFullUrl = recipe.image.startsWith("http")
+    ? recipe.image
+    : `${site.siteUrl}${recipe.image}`;
 
   const recipeJsonLd = {
     "@context": "https://schema.org",
     "@type": "Recipe",
     name: recipe.title,
     description: recipe.description,
-    image: [`${site.siteUrl}${recipe.image}`],
+    image: [imageFullUrl],
     author: {
       "@type": "Person",
       name: site.name,
@@ -80,9 +86,7 @@ export default async function RecipeDetailPage({
     recipeYield: recipe.servings,
     recipeCategory: category?.name ?? "أكلات مصرية",
     recipeCuisine: "المطبخ المصري",
-    recipeIngredient: recipe.ingredients.map(
-      (i) => `${i.amount} ${i.item}`
-    ),
+    recipeIngredient: recipe.ingredients.map((i) => `${i.amount} ${i.item}`),
     recipeInstructions: recipe.steps.map((step, index) => ({
       "@type": "HowToStep",
       position: index + 1,
@@ -93,7 +97,7 @@ export default async function RecipeDetailPage({
       "@type": "VideoObject",
       name: recipe.video.title,
       description: recipe.description,
-      thumbnailUrl: `${site.siteUrl}${recipe.image}`,
+      thumbnailUrl: imageFullUrl,
       contentUrl: recipe.video.embedUrl,
       embedUrl: recipe.video.embedUrl,
     },
@@ -101,13 +105,11 @@ export default async function RecipeDetailPage({
 
   return (
     <article className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10 sm:space-y-12">
-      {/* Structured Data (Recipe JSON-LD) */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(recipeJsonLd) }}
       />
 
-      {/* Breadcrumb */}
       <nav
         aria-label="مسار الوصفة"
         className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-cocoa"
@@ -130,7 +132,6 @@ export default async function RecipeDetailPage({
         <span className="text-espresso font-bold">{recipe.title}</span>
       </nav>
 
-      {/* Top Recipe Hero: Large Image + Title + Short Description + Stat Badges */}
       <header className="space-y-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -164,9 +165,8 @@ export default async function RecipeDetailPage({
           </p>
         </div>
 
-        {/* Stat Badges: Prep Time, Cook Time, Servings */}
         <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-          <div className="bg-cream-card border border-beige rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center sm:items-center gap-2 sm:gap-3 text-center sm:text-right">
+          <div className="bg-cream-card border border-beige rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-right">
             <div className="w-10 h-10 rounded-xl bg-clay-soft text-clay flex items-center justify-center shrink-0">
               <Clock className="w-5 h-5" aria-hidden="true" />
             </div>
@@ -180,7 +180,7 @@ export default async function RecipeDetailPage({
             </div>
           </div>
 
-          <div className="bg-cream-card border border-beige rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center sm:items-center gap-2 sm:gap-3 text-center sm:text-right">
+          <div className="bg-cream-card border border-beige rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-right">
             <div className="w-10 h-10 rounded-xl bg-saffron-soft text-espresso flex items-center justify-center shrink-0">
               <Flame className="w-5 h-5 text-clay" aria-hidden="true" />
             </div>
@@ -194,7 +194,7 @@ export default async function RecipeDetailPage({
             </div>
           </div>
 
-          <div className="bg-cream-card border border-beige rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center sm:items-center gap-2 sm:gap-3 text-center sm:text-right">
+          <div className="bg-cream-card border border-beige rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-right">
             <div className="w-10 h-10 rounded-xl bg-cream-soft text-clay flex items-center justify-center shrink-0">
               <Users className="w-5 h-5" aria-hidden="true" />
             </div>
@@ -209,7 +209,6 @@ export default async function RecipeDetailPage({
           </div>
         </div>
 
-        {/* Large Pure Dish Photo */}
         <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full rounded-3xl overflow-hidden border-2 border-beige bg-cream-soft shadow-[0_20px_44px_-22px_rgba(59,36,22,0.28)]">
           <Image
             src={recipe.image}
@@ -221,7 +220,6 @@ export default async function RecipeDetailPage({
           />
         </div>
 
-        {/* Quick jump anchors */}
         <div className="flex flex-wrap items-center gap-2.5">
           <a
             href="#ingredients"
@@ -247,9 +245,7 @@ export default async function RecipeDetailPage({
         </div>
       </header>
 
-      {/* Ingredients + Numbered Steps Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Ingredients Card */}
         <section
           id="ingredients"
           aria-labelledby="ingredients-heading"
@@ -272,7 +268,6 @@ export default async function RecipeDetailPage({
           <IngredientsChecklist ingredients={recipe.ingredients} />
         </section>
 
-        {/* Numbered Steps */}
         <section
           id="steps"
           aria-labelledby="steps-heading"
@@ -322,7 +317,6 @@ export default async function RecipeDetailPage({
         </section>
       </div>
 
-      {/* Embedded Recipe Video Section */}
       <section
         id="recipe-video"
         aria-labelledby="recipe-video-heading"
@@ -351,7 +345,6 @@ export default async function RecipeDetailPage({
         />
       </section>
 
-      {/* Similar Recipes */}
       <section
         aria-labelledby="similar-heading"
         className="pt-8 border-t border-beige space-y-6"

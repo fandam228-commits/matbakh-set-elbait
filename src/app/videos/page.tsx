@@ -1,14 +1,31 @@
 import type { Metadata } from "next";
 import { Instagram } from "lucide-react";
-import { site, videos } from "@/lib/data";
+import {
+  getLiveCategories,
+  getLiveRecipes,
+  getLiveSite,
+  getLiveVideos,
+} from "@/lib/store";
 import { VideosGallery } from "@/components/VideosGallery";
 
-export const metadata: Metadata = {
-  title: "فيديوهات المطبخ",
-  description: `شوفي وصفات ${site.name} بالفيديو خطوة بخطوة — ريلز قصيرة وسريعة لأحلى الأكلات المصرية البيتي.`,
-};
+export const dynamic = "force-dynamic";
 
-export default function VideosPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSite();
+  return {
+    title: "فيديوهات المطبخ",
+    description: `شوفي وصفات ${site.name} بالفيديو خطوة بخطوة — ريلز قصيرة وسريعة لأحلى الأكلات المصرية البيتي.`,
+  };
+}
+
+export default async function VideosPage() {
+  const [site, videos, recipes, categories] = await Promise.all([
+    getLiveSite(),
+    getLiveVideos(),
+    getLiveRecipes(),
+    getLiveCategories(),
+  ]);
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
       <div className="bg-cream-soft/85 border border-beige rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-5">
@@ -36,7 +53,12 @@ export default function VideosPage() {
         </a>
       </div>
 
-      <VideosGallery items={videos} showFilters />
+      <VideosGallery
+        items={videos}
+        recipes={recipes}
+        categories={categories}
+        showFilters
+      />
     </div>
   );
 }

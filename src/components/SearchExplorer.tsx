@@ -4,14 +4,30 @@ import { useState, useMemo, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, X, UtensilsCrossed } from "lucide-react";
-import { categories, recipes, searchRecipes, site } from "@/lib/data";
+import {
+  categories as defaultCategories,
+  recipes as defaultRecipes,
+  searchRecipes,
+  site as defaultSite,
+  type Category,
+  type Recipe,
+  type SiteConfig,
+} from "@/lib/data";
 import { RecipeCard } from "./RecipeCard";
 
 interface SearchExplorerProps {
   mode?: "search" | "all-recipes";
+  recipes?: Recipe[];
+  categories?: Category[];
+  site?: SiteConfig;
 }
 
-export function SearchExplorer({ mode = "search" }: SearchExplorerProps) {
+export function SearchExplorer({
+  mode = "search",
+  recipes = defaultRecipes,
+  categories = defaultCategories,
+  site = defaultSite,
+}: SearchExplorerProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialQuery = searchParams.get("q") ?? "";
@@ -39,11 +55,11 @@ export function SearchExplorer({ mode = "search" }: SearchExplorerProps) {
         r.category === selectedCategory ||
         (r.additionalCategories?.includes(selectedCategory) ?? false)
     );
-  }, [selectedCategory]);
+  }, [selectedCategory, recipes]);
 
   const matches = useMemo(
-    () => searchRecipes(query, baseList),
-    [query, baseList]
+    () => searchRecipes(query, baseList, categories),
+    [query, baseList, categories]
   );
 
   return (
@@ -125,7 +141,7 @@ export function SearchExplorer({ mode = "search" }: SearchExplorerProps) {
           <p>معروض {matches.length} وصفة بيتي</p>
         )}
 
-        {(query || selectedCategory !== "all") ? (
+        {query || selectedCategory !== "all" ? (
           <button
             type="button"
             onClick={() => {
