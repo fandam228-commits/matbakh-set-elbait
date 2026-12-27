@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #FFF8EE;
+  --color-cream-card: #FFFDF9;
+  --color-cream-soft: #F7ECDC;
+  --color-clay: #B84A2B;
+  --color-clay-dark: #96391F;
+  --color-clay-soft: #F5E2D8;
+  --color-saffron: #E9A13B;
+  --color-saffron-soft: #FBF0D9;
+  --color-espresso: #3B2416;
+  --color-cocoa: #6B4B37;
+  --color-beige: #EAD9C2;
+
+  --font-sans: var(--font-tajawal), "Tajawal", Tahoma, Arial, sans-serif;
+  --font-display: var(--font-cairo), "Cairo", Tahoma, Arial, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  direction: rtl;
+  scroll-behavior: smooth;
+  background-color: #FFF8EE;
+  color: #3B2416;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #FFF8EE;
+  color: #3B2416;
+  font-family: var(--font-tajawal), "Tajawal", Tahoma, Arial, sans-serif;
+  line-height: 1.75;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-cairo), "Cairo", Tahoma, Arial, sans-serif;
+}
+
+/* Accessible focus outline in terracotta */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2.5px solid #B84A2B;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Subtle warm cookbook surface decoration */
+.warm-paper-band {
+  background-color: #F7ECDC;
+  background-image: radial-gradient(rgba(184, 74, 43, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Hide horizontal scrollbar on touch filter bars while keeping scrollable */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

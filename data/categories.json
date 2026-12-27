@@ -1,0 +1,66 @@
+[
+  {
+    "slug": "egyptian-dishes",
+    "name": "أكلات مصرية",
+    "shortDescription": "أشهر وأحلى الأكلات المصرية الأصيلة من المحشي والملوخية والكشري للطواجن والمشويات على أصولها.",
+    "image": "/images/recipes/mahshi-moshakkal.jpg",
+    "imageAlt": "طبق محشي مصري مشكل ساخن على سفرة بيتية",
+    "subFilters": ["الكل", "محشي", "طواجن", "أرز ومكرونة", "شوربات", "مشويات"]
+  },
+  {
+    "slug": "oriental-dishes",
+    "name": "أكلات شرقية",
+    "shortDescription": "مشويات متبلة على الفحم وأطباق شرقية غنية بالتوابل تليق بعزوماتك وسفرة يوم الجمعة.",
+    "image": "/images/recipes/kofta-mashwiya-hati.jpg",
+    "imageAlt": "مشويات شرقية وكفتة مشوية متبلة",
+    "subFilters": ["الكل", "مشويات", "طواجن", "أرز ومكرونة"]
+  },
+  {
+    "slug": "desserts",
+    "name": "حلويات",
+    "shortDescription": "حلويات شرقية وبيتي دايبة في الشربات المظبوط — بسبوسة بالقشطة وكنافة بالمكسرات طعمها لا يقاوم.",
+    "image": "/images/recipes/basbousa-bil-qishta.jpg",
+    "imageAlt": "صينية بسبوسة بالقشطة ذهبية وشهية",
+    "subFilters": ["الكل", "حلويات بالقشطة", "حلويات شرقية", "حلويات بيتي"]
+  },
+  {
+    "slug": "drinks",
+    "name": "مشروبات",
+    "shortDescription": "مشروبات بيتي منعشة ودافية لكل الفصول، من الكركديه الأسواني الساقع لباقي العصائر الطبيعية.",
+    "image": "/images/recipes/karkadeh-sayea-bil-naanaa.jpg",
+    "imageAlt": "كوب كركديه بارد ومنعش بلون ياقوتي",
+    "subFilters": ["الكل", "مشروبات ساقعة", "مشروبات رمضانية", "عصائر طبيعية"]
+  },
+  {
+    "slug": "breakfast",
+    "name": "فطار",
+    "shortDescription": "فطار مصري يفتح النفس ويبدأ يومك بطاقة — فول مدمس بالطحينة، فطير مشلتت، وشكشوكة بلدي.",
+    "image": "/images/recipes/foul-medames-bil-tahina.jpg",
+    "imageAlt": "طبق فول مدمس مصري بالطحينة والزيت والليمون",
+    "subFilters": ["الكل", "فول وطعمية", "بيض وجبن", "فطار سريع"]
+  },
+  {
+    "slug": "dinner",
+    "name": "عشاء",
+    "shortDescription": "أفكار عشاء بيتي لذيذة وسريعة تلم العيلة بالليل، من الحواوشي البلدي المقرمش للطاسات السخنة.",
+    "image": "/images/recipes/hawawshi-baladi.jpg",
+    "imageAlt": "حواوشي بلدي مصري ساخن ومقرمش",
+    "subFilters": ["الكل", "سندوتشات بيتي", "طاسات سريعة", "عشاء خفيف"]
+  },
+  {
+    "slug": "pastries",
+    "name": "معجنات",
+    "shortDescription": "معجنات ومخبوزات بيتي مورّقة وطازة بريحة السمنة البلدي والفرن السخن.",
+    "image": "/images/recipes/feteer-meshaltet-falahi.jpg",
+    "imageAlt": "فطير مشلتت فلاحي مورّق وذهبي",
+    "subFilters": ["الكل", "فطائر", "مخبوزات ساخنة", "معجنات محشية"]
+  },
+  {
+    "slug": "soups",
+    "name": "شوربات",
+    "shortDescription": "شوربات بيتي دافية ومغذية تفتح النفس وتدفي البيت كله، على رأسها شوربة العدس المصرية.",
+    "image": "/images/recipes/shorbet-ads-masriya.jpg",
+    "imageAlt": "طبق شوربة عدس مصرية دافية بالكمون والعيش المحمص",
+    "subFilters": ["الكل", "شوربات شتوية", "شوربات تقليدية", "شوربات خفيفة"]
+  }
+]
