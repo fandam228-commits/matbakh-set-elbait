@@ -61,7 +61,7 @@ export function SearchHeroForm({
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setTimeout(() => setFocused(false), 180)}
-              placeholder={site.hero.searchPlaceholder}
+              placeholder="دوري على وصفة أو مكوّن"
               aria-label="دوري على وصفة أو مكوّن"
               className="w-full h-12 pr-11 pl-3 bg-transparent text-base text-espresso placeholder:text-cocoa/75 focus:outline-none"
             />

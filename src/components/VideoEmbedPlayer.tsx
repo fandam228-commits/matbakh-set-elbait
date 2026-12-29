@@ -55,6 +55,40 @@ export function VideoEmbedPlayer({
 
   const isRealIframe = parsed.kind === "youtube" || parsed.kind === "instagram";
 
+  if (parsed.kind === "preview") {
+    return (
+      <div className="bg-cream-card border border-beige rounded-3xl overflow-hidden shadow-[0_14px_34px_-16px_rgba(59,36,22,0.18)]">
+        <div className="relative aspect-video w-full bg-espresso/95 overflow-hidden">
+          <Image
+            src={thumbnail}
+            alt={thumbnailAlt}
+            fill
+            sizes="(max-width: 768px) 100vw, 800px"
+            className="object-cover brightness-90"
+            loading="lazy"
+          />
+        </div>
+        <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-cream-card border-t border-beige">
+          <p className="font-display font-bold text-base sm:text-lg text-espresso">
+            {title}
+          </p>
+          <a
+            href={parsed.externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl bg-clay text-white font-display font-bold text-sm hover:bg-clay-dark transition-colors shrink-0"
+          >
+            <Instagram className="w-4 h-4 shrink-0" />
+            <span>تابعينا على إنستجرام</span>
+            <span dir="ltr" className="text-xs bg-white/15 px-2 py-0.5 rounded-md">
+              {site.instagramHandle}
+            </span>
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-cream-card border border-beige rounded-3xl overflow-hidden shadow-[0_14px_34px_-16px_rgba(59,36,22,0.18)]">
       <div className="relative aspect-video w-full bg-espresso/95 overflow-hidden">

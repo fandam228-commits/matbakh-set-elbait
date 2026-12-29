@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Instagram, Lock } from "lucide-react";
 import { BrandMark } from "./BrandMark";
+import { WhatsAppLink } from "./WhatsAppLink";
 import {
   categories as defaultCategories,
   site as defaultSite,
@@ -47,6 +48,7 @@ export function Footer({
                 {site.instagramHandle}
               </span>
             </a>
+            <WhatsAppLink />
           </div>
 
           <div className="md:col-span-3 space-y-3">

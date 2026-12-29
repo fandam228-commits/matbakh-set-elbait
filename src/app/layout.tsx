@@ -38,10 +38,26 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: "ar_EG",
+      url: site.siteUrl || "https://matbakh-set-elbait.vercel.app",
       siteName: site.name,
       title: `${site.name} | ${site.tagline}`,
       description:
         "وصفات أكل بيتي مصري يفتح النفس بمقادير مجربة وخطوات سهلة وواضحة.",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: "طبق كشري مصري من مطبخ ست البيت",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${site.name} | ${site.tagline}`,
+      description:
+        "وصفات أكل بيتي مصري يفتح النفس بمقادير مجربة وخطوات سهلة وواضحة.",
+      images: ["/opengraph-image"],
     },
   };
 }

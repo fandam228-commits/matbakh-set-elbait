@@ -9,6 +9,7 @@ import {
   Users,
   Sparkles,
   PlayCircle,
+  Instagram,
   ChefHat,
   Utensils,
 } from "lucide-react";
@@ -22,6 +23,7 @@ import { getLiveCategories, getLiveRecipes, getLiveSite } from "@/lib/store";
 import { IngredientsChecklist } from "@/components/IngredientsChecklist";
 import { VideoEmbedPlayer } from "@/components/VideoEmbedPlayer";
 import { RecipeCard } from "@/components/RecipeCard";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +43,16 @@ export async function generateMetadata({
     openGraph: {
       title: `طريقة عمل ${recipe.title} | ${site.name}`,
       description: recipe.description,
+      url: `${site.siteUrl}/recipes/${recipe.slug}`,
       images: [{ url: recipe.image, alt: recipe.imageAlt }],
       type: "article",
       locale: "ar_EG",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `طريقة عمل ${recipe.title} | ${site.name}`,
+      description: recipe.description,
+      images: [recipe.image],
     },
   };
 }
@@ -343,6 +352,30 @@ export default async function RecipeDetailPage({
           duration={recipe.video.duration}
           steps={recipe.steps}
         />
+      </section>
+
+      <section className="bg-cream-card border border-beige rounded-3xl p-6 sm:p-8 text-center space-y-4">
+        <h2 className="font-display font-extrabold text-xl sm:text-2xl text-espresso">
+          تابعينا على إنستجرام
+        </h2>
+        <p className="text-sm sm:text-base text-cocoa">
+          وصفات وريلز جديدة من المطبخ على{" "}
+          <span dir="ltr" className="font-bold text-espresso">
+            {site.instagramHandle}
+          </span>
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={site.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-clay text-white font-display font-bold text-sm hover:bg-clay-dark transition-colors"
+          >
+            <Instagram className="w-4 h-4" />
+            <span>تابعينا على إنستجرام</span>
+          </a>
+          <WhatsAppLink />
+        </div>
       </section>
 
       <section

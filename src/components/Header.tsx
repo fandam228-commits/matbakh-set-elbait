@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Search, X } from "lucide-react";
+import { Instagram, Menu, Search, X } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { site } from "@/lib/data";
 
@@ -104,6 +104,16 @@ export function Header({ siteName = site.name, siteTagline = site.tagline }: { s
               </button>
             </form>
 
+            <a
+              href={site.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`إنستجرام ${site.instagramHandle}`}
+              className="w-11 h-11 rounded-xl border border-beige bg-cream-card flex items-center justify-center text-clay hover:border-clay transition-colors"
+            >
+              <Instagram className="w-5 h-5" />
+            </a>
+
             {/* Mobile Search Toggle */}
             <button
               type="button"
@@ -142,7 +152,7 @@ export function Header({ siteName = site.name, siteTagline = site.tagline }: { s
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="دوري على وصفة أو مكوّن..."
+                placeholder="دوري على وصفة أو مكوّن"
                 aria-label="دوري على وصفة أو مكوّن"
                 autoFocus
                 className="flex-1 min-w-0 h-12 px-4 rounded-xl bg-cream-card border border-beige text-base text-espresso placeholder:text-cocoa/75 focus:border-clay focus:outline-none"

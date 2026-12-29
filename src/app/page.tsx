@@ -26,19 +26,19 @@ export default async function HomePage() {
   return (
     <div>
       <section className="relative border-b border-beige bg-cream">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-6 space-y-5 sm:space-y-6 order-2 lg:order-1">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-12 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
+            <div className="lg:col-span-6 space-y-4 sm:space-y-6 order-2 lg:order-1">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-saffron-soft border border-saffron/45 text-espresso font-display font-bold text-xs sm:text-sm">
                 <Flame className="w-4 h-4 text-clay shrink-0" aria-hidden="true" />
                 <span>{site.hero.badge}</span>
               </div>
 
-              <h1 className="font-display font-black text-3xl sm:text-4xl lg:text-[46px] leading-[1.22] text-espresso">
+              <h1 className="font-display font-black text-2xl sm:text-4xl lg:text-[46px] leading-[1.22] text-espresso">
                 {site.hero.title}
               </h1>
 
-              <p className="text-base sm:text-lg text-cocoa leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-lg text-cocoa leading-relaxed max-w-xl">
                 {site.hero.subtitle}
               </p>
 
@@ -46,7 +46,7 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-6 order-1 lg:order-2">
-              <div className="relative rounded-3xl overflow-hidden border-2 border-beige bg-cream-soft shadow-[0_20px_48px_-20px_rgba(59,36,22,0.28)] aspect-[4/3] sm:aspect-[16/11]">
+              <div className="relative rounded-3xl overflow-hidden border-2 border-beige bg-cream-soft shadow-[0_20px_48px_-20px_rgba(59,36,22,0.28)] aspect-[16/8] sm:aspect-[16/11]">
                 <Image
                   src={site.hero.image}
                   alt={site.hero.imageAlt}
@@ -63,7 +63,7 @@ export default async function HomePage() {
 
       <section
         aria-labelledby="categories-heading"
-        className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16"
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-16"
       >
         <div className="flex flex-wrap items-end justify-between gap-4 mb-7 sm:mb-9">
           <div className="space-y-1.5">

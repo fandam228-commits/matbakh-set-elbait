@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Play, X, Clock, BookOpen } from "lucide-react";
+import { X, BookOpen, Instagram } from "lucide-react";
 import type { Category, KitchenVideo, Recipe } from "@/lib/data";
 import { categories as defaultCategories, getRecipeBySlug, recipes as defaultRecipes } from "@/lib/data";
 import { VideoEmbedPlayer } from "./VideoEmbedPlayer";
@@ -94,11 +94,10 @@ export function VideosGallery({
             key={vid.id}
             className="group flex flex-col bg-cream-card border border-beige rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:border-clay/50 hover:shadow-[0_14px_30px_-14px_rgba(59,36,22,0.18)]"
           >
-            <button
-              type="button"
-              onClick={() => setActiveVideo(vid)}
-              aria-label={`شغّلي فيديو ${vid.title}`}
-              className="relative aspect-[16/10] w-full overflow-hidden bg-cream-soft text-right cursor-pointer"
+            <Link
+              href={`/recipes/${vid.recipeSlug}`}
+              aria-label={vid.title}
+              className="relative aspect-[16/10] w-full overflow-hidden bg-cream-soft text-right"
             >
               <Image
                 src={vid.thumbnail}
@@ -108,30 +107,20 @@ export function VideosGallery({
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                 loading="lazy"
               />
-              <span className="absolute inset-0 bg-espresso/18 group-hover:bg-espresso/28 transition-colors flex items-center justify-center">
-                <span className="w-15 h-15 rounded-full bg-clay text-white flex items-center justify-center shadow-[0_10px_24px_rgba(59,36,22,0.42)] ring-4 ring-cream/90 group-hover:scale-110 transition-transform">
-                  <Play className="w-6 h-6 fill-current -mr-0.5" />
-                </span>
-              </span>
-            </button>
+            </Link>
 
             <div className="flex flex-col flex-1 p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2 text-xs font-display font-bold text-cocoa">
-                <span className="inline-flex items-center gap-1 text-clay">
-                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{vid.duration}</span>
-                </span>
-                <span>شوفي الوصفة بالفيديو</span>
+                <span>شوفي الوصفة بالفيديو على إنستجرام</span>
               </div>
 
               <h3 className="font-display font-extrabold text-base sm:text-lg text-espresso leading-snug">
-                <button
-                  type="button"
-                  onClick={() => setActiveVideo(vid)}
-                  className="text-right hover:text-clay transition-colors cursor-pointer"
+                <Link
+                  href={`/recipes/${vid.recipeSlug}`}
+                  className="text-right hover:text-clay transition-colors"
                 >
                   {vid.title}
-                </button>
+                </Link>
               </h3>
 
               <p className="text-sm text-cocoa line-clamp-2 leading-relaxed">
@@ -139,14 +128,15 @@ export function VideosGallery({
               </p>
 
               <div className="mt-auto pt-3 border-t border-beige/70 flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveVideo(vid)}
-                  className="inline-flex items-center gap-1.5 text-sm font-display font-bold text-clay hover:text-clay-dark cursor-pointer min-h-[36px]"
+                <a
+                  href={vid.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-display font-bold text-clay hover:text-clay-dark min-h-[36px]"
                 >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>شغّلي الفيديو</span>
-                </button>
+                  <Instagram className="w-4 h-4" />
+                  <span>تابعينا على إنستجرام</span>
+                </a>
                 <Link
                   href={`/recipes/${vid.recipeSlug}`}
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-bold text-espresso hover:text-clay transition-colors min-h-[36px]"
